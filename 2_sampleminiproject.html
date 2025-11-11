@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASA Picture of the Day</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    input[type="date"], button {
+      padding: 10px;
+      font-size: 16px;
+      margin: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    img, iframe {
+      margin-top: 20px;
+      max-width: 90%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+    #apodContainer {
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <h1>NASA Picture of the Day</h1>
+  <input type="date" id="dateInput">
+  <button id="getPictureBtn">Get Picture</button>
+
+  <div id="apodContainer"></div>
+
+  <script>
+    const apiKey = "DEMO_KEY"; // Replace with your NASA API key for full access
+    const apodContainer = document.getElementById("apodContainer");
+    const getPictureBtn = document.getElementById("getPictureBtn");
+
+    getPictureBtn.addEventListener("click", fetchAPOD);
+
+    async function fetchAPOD() {
+      const date = document.getElementById("dateInput").value;
+      if (!date) {
+        apodContainer.innerHTML = "<p style='color:red;'>Please select a date.</p>";
+        return;
+      }
+
+      const url = `https://api.nasa.gov/planetary/apod?api_key=${apiKey}&date=${date}`;
+
+      try {
+        apodContainer.innerHTML = "<p>Loading...</p>";
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("Failed to fetch NASA data. Try another date.");
+        }
+        const data = await response.json();
+        displayAPOD(data);
+      } catch (error) {
+        console.error("API Error:", error);
+        apodContainer.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
+      }
+    }
+
+    function displayAPOD(data) {
+      apodContainer.innerHTML = `
+        <h2>${data.title}</h2>
+        ${
+          data.media_type === "image"
+            ? `<img src="${data.url}" alt="${data.title}">`
+            : `<iframe src="${data.url}" frameborder="0" allowfullscreen></iframe>`
+        }
+        <p>${data.explanation}</p>
+      `;
+    }
+  </script>
+</body>
+</html>
